@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Coffee Queue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>☕ Campus Coffee Queue</h1>
+    <p>ระบบสั่งกาแฟและจัดคิวรับแก้วสำหรับมหาวิทยาลัย</p>
+    <nav aria-label="เมนูหลัก">
+      <a href="#menu">เมนูกาแฟ</a>
+      <a href="#order">สั่งซื้อเครื่องดื่ม</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ส่วนรายการเครื่องดื่ม (Menu Section) -->
+    <section id="menu" aria-labelledby="menu-heading">
+      <h2 id="menu-heading">รายการเครื่องดื่ม</h2>
+      <div class="menu-grid">
+        
+        <article class="drink-card">
+          <h3>Espresso (เอสเพรสโซ)</h3>
+          <p class="category">หมวดหมู่: กาแฟร้อน/เย็น</p>
+          <p class="price">ราคา: 45 บาท</p>
+          <p class="description">กาแฟเข้มข้นสกัดสด รสชาติกลมกล่อม หอมกลิ่นเมล็ดคั่วบดใหม่</p>
+        </article>
+
+        <article class="drink-card">
+          <h3>Latte (ลาเต้)</h3>
+          <p class="category">หมวดหมู่: กาแฟนม</p>
+          <p class="price">ราคา: 55 บาท</p>
+          <p class="description">กาแฟเอสเพรสโซผสมนมอุ่น รสชาตินุ่มนวล ละมุนลิ้น</p>
+        </article>
+
+        <article class="drink-card">
+          <h3>Matcha Latte (ชาเขียวมัทฉะ)</h3>
+          <p class="category">หมวดหมู่: ชา / Non-Coffee</p>
+          <p class="price">ราคา: 60 บาท</p>
+          <p class="description">ชาเขียวมัทฉะแท้เกรดพรีเมียม ชงผสมนมสดให้ความหอมและกลมกล่อม</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ส่วนฟอร์มสั่งกาแฟ (Order Section) -->
+    <section id="order" aria-labelledby="order-heading">
+      <h2 id="order-heading">ฟอร์มสั่งเครื่องดื่ม</h2>
+      <form id="coffee-form">
+        <div id="form-error" class="error-message"></div>
+
+        <label for="customerName">ชื่อผู้สั่งซื้อ *</label>
+        <input type="text" id="customerName" name="customerName" placeholder="เช่น Kulkanda หรือ A" required>
+
+        <label for="drinkSelect">เลือกเครื่องดื่ม *</label>
+        <select id="drinkSelect" name="drinkSelect">
+          <option value="Espresso">Espresso (45฿)</option>
+          <option value="Latte">Latte (55฿)</option>
+          <option value="Matcha Latte">Matcha Latte (60฿)</option>
+        </select>
+
+        <label for="sweetness">ระดับความหวาน (0 - 100%) *</label>
+        <input type="number" id="sweetness" name="sweetness" min="0" max="100" value="50" required>
+
+        <label for="quantity">จำนวนแก้ว *</label>
+        <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+
+        <button type="submit">ส่งคำสั่งซื้อ</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
