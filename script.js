@@ -1,60 +1,108 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const coffeeForm = document.getElementById("coffee-form");
-  const errorBox = document.getElementById("form-error");
+const API_BASE_URL = "http://localhost:3001";
 
-  // ตารางราคาเครื่องดื่มสำหรับคำนวณ
-  const drinkPrices = {
-    Espresso: 45,
-    Latte: 55,
-    "Matcha Latte": 60,
-  };
+const orderForm = document.getElementById("order-form");
+const queueList = document.getElementById("queue-list");
+const statusMessage = document.getElementById("status-message");
 
-  let queueNumber = 1;
+// ฟังก์ชันกลางสำหรับเรียก Fetch API และจัดการ HTTP Error (ตามมาตรฐาน Lab 05)
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, options);
+  const responseText = await response.text();
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
+  const body = responseText && isJson ? JSON.parse(responseText) : responseText || null;
 
-  coffeeForm.addEventListener("submit", (event) => {
-    event.preventDefault(); // ป้องกันหน้าเว็บ Refresh
+  if (!response.ok) {
+    const error = new Error(body?.title ?? `HTTP ${response.status}`);
+    error.status = response.status;
+    error.body = body;
+    throw error;
+  }
 
-    // ดึงค่าจากฟอร์ม
-    const customerName = document.getElementById("customerName").value.trim();
-    const drinkSelect = document.getElementById("drinkSelect").value;
-    const sweetness = parseInt(document.getElementById("sweetness").value, 10);
-    const quantity = parseInt(document.getElementById("quantity").value, 10);
+  return body;
+}
 
-    // 1. Validation: ตรวจสอบชื่อผู้สั่งซื้อ (ต้องมีอย่างน้อย 1 ตัวอักษร)
+// 1. ดึงรายการคิวทั้งหมดจาก Backend มาแสดงบนหน้าเว็บ (GET /api/orders)
+async function loadOrders() {
+  if (!queueList) return;
+  queueList.innerHTML = "<li>กำลังโหลดรายการคิว...</li>";
+
+  try {
+    const result = await requestJson(`${API_BASE_URL}/api/orders`);
+    const orders = result.data || [];
+
+    if (orders.length === 0) {
+      queueList.innerHTML = "<li>ยังไม่มีคิวออร์เดอร์ในขณะนี้</li>";
+      return;
+    }
+
+    queueList.innerHTML = "";
+    orders.forEach((order) => {
+      const li = document.createElement("li");
+      li.textContent = `${order.queueCode} | คุณ ${order.customerName} - ${order.drink} (หวาน ${order.sweetness}%) x${order.quantity} = ${order.totalPrice} บาท [${order.status}]`;
+      queueList.appendChild(li);
+    });
+  } catch (error) {
+    queueList.innerHTML = `<li>ไม่สามารถโหลดคิวได้ (${error.message}) — กรุณาตรวจสอบว่าเปิด Backend Server อยู่หรือไม่</li>`;
+  }
+}
+
+// 2. ส่งคำสั่งซื้อใหม่ไปยัง Backend เมื่อกด Submit ฟอร์ม (POST /api/orders)
+if (orderForm) {
+  orderForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const customerName = document.getElementById("customer-name")?.value.trim() ?? "";
+    const drink = document.getElementById("drink")?.value ?? "";
+    const sweetness = Number(document.getElementById("sweetness")?.value ?? 50);
+    const quantity = Number(document.getElementById("quantity")?.value ?? 1);
+
+    // Client-side Validation เบื้องต้น
     if (customerName.length < 1) {
-      errorBox.textContent = "กรุณากรอกชื่อผู้สั่งซื้อ";
+      alert("กรุณากรอกชื่อลูกค้าอย่างน้อย 1 ตัวอักษร");
+      return;
+    }
+    if (!Number.isInteger(sweetness) || sweetness < 0 || sweetness > 100) {
+      alert("ระดับความหวานต้องอยู่ระหว่าง 0 ถึง 100%");
+      return;
+    }
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      alert("จำนวนแก้วต้องอย่างน้อย 1 แก้ว");
       return;
     }
 
-    // 2. Validation: ตรวจสอบระดับความหวาน (0 - 100%)
-    if (isNaN(sweetness) || sweetness < 0 || sweetness > 100) {
-      errorBox.textContent = "ระดับความหวานต้องอยู่ระหว่าง 0 - 100%";
-      return;
+    try {
+      const created = await requestJson(`${API_BASE_URL}/api/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          customerName,
+          drink,
+          sweetness,
+          quantity
+        })
+      });
+
+      const order = created.data;
+      if (statusMessage) {
+        statusMessage.textContent = `สั่งซื้อสำเร็จ! รหัสคิวของคุณคือ ${order.queueCode} (รวม ${order.totalPrice} บาท)`;
+      } else {
+        alert(`สั่งซื้อสำเร็จ! รหัสคิว: ${order.queueCode} (รวม ${order.totalPrice} บาท)`);
+      }
+
+      orderForm.reset();
+      await loadOrders(); // โหลดรายการคิวล่าสุดมาอัปเดตหน้าจอทันที
+    } catch (error) {
+      const serverMsg = error.body?.errors
+        ? JSON.stringify(error.body.errors)
+        : error.message;
+      alert(`เกิดข้อผิดพลาด (${error.status || "Network"}): ${serverMsg}`);
     }
-
-    // ล้างข้อความ Error ถ้าข้อมูลถูกต้อง
-    errorBox.textContent = "";
-
-    // คำนวณราคารวม
-    const pricePerUnit = drinkPrices[drinkSelect] || 0;
-    const totalPrice = pricePerUnit * quantity;
-
-    // สร้างรหัสคิว
-    const queueCode = `QUEUE-${String(queueNumber).padStart(3, "0")}`;
-    queueNumber++;
-
-    // แสดงผลการสั่งซื้อ
-    alert(
-      `สั่งซื้อสำเร็จ!\n` +
-      `------------------------\n` +
-      `รหัสคิว: ${queueCode}\n` +
-      `คุณ: ${customerName}\n` +
-      `รายการ: ${drinkSelect} (${quantity} แก้ว)\n` +
-      `ความหวาน: ${sweetness}%\n` +
-      `ราคารวม: ${totalPrice} บาท`
-    );
-
-    // ล้างค่าในฟอร์ม
-    coffeeForm.reset();
   });
-});
+}
+
+// โหลดรายการคิวทันทีเมื่อเปิดหน้าเว็บ
+document.addEventListener("DOMContentLoaded", loadOrders);
