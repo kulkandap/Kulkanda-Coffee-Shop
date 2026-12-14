@@ -22,8 +22,9 @@
 
 ---
 
-โครงสร้างโปรเจกต์ (Project Structure)
+ โครงสร้างโปรเจกต์ (Project Structure)
 
+```text
 campus-coffee-queue/
 ├── index.html                    # หน้าเว็บหลักสำหรับสั่งเครื่องดื่มและดูรายการคิว
 ├── style.css                     # ไฟล์ตกแต่งรูปแบบหน้าเว็บ
@@ -38,3 +39,4 @@ campus-coffee-queue/
 └── docs/
     ├── LearningJourneyDataset.md # บันทึกผลการเรียนรู้รายสัปดาห์ (LJ-001 ถึง LJ-003)
     └── ReasoningTrace.md         # บันทึกขั้นตอนการวิเคราะห์และตารางทดสอบระบบ (Test Cases)
+```
