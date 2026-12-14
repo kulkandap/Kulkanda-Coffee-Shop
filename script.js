@@ -4,6 +4,12 @@ const orderForm = document.getElementById("order-form");
 const queueList = document.getElementById("queue-list");
 const statusMessage = document.getElementById("status-message");
 
+const nextStatusMap = {
+  waiting: { next: "making", label: "เริ่มชง" },
+  making: { next: "ready", label: "ชงเสร็จแล้ว" },
+  ready: { next: "completed", label: "รับของแล้ว" }
+};
+
 // ฟังก์ชันกลางสำหรับเรียก Fetch API และจัดการ HTTP Error (ตามมาตรฐาน Lab 05)
 async function requestJson(url, options = {}) {
   const response = await fetch(url, options);
@@ -23,6 +29,22 @@ async function requestJson(url, options = {}) {
   return body;
 }
 
+// อัปเดตสถานะของออร์เดอร์ (PATCH /api/orders/:id)
+async function updateOrderStatus(orderId, nextStatus) {
+  try {
+    await requestJson(`${API_BASE_URL}/api/orders/${orderId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ status: nextStatus })
+    });
+    await loadOrders();
+  } catch (error) {
+    alert(`อัปเดตสถานะไม่สำเร็จ: ${error.message}`);
+  }
+}
+
 // 1. ดึงรายการคิวทั้งหมดจาก Backend มาแสดงบนหน้าเว็บ (GET /api/orders)
 async function loadOrders() {
   if (!queueList) return;
@@ -40,7 +62,17 @@ async function loadOrders() {
     queueList.innerHTML = "";
     orders.forEach((order) => {
       const li = document.createElement("li");
-      li.textContent = `${order.queueCode} | คุณ ${order.customerName} - ${order.drink} (หวาน ${order.sweetness}%) x${order.quantity} = ${order.totalPrice} บาท [${order.status}]`;
+      li.textContent = `${order.queueCode} | คุณ ${order.customerName} - ${order.drink} (หวาน ${order.sweetness}%) x${order.quantity} = ${order.totalPrice} บาท [${order.status}] `;
+
+      const action = nextStatusMap[order.status];
+      if (action) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = action.label;
+        btn.addEventListener("click", () => updateOrderStatus(order.id, action.next));
+        li.appendChild(btn);
+      }
+
       queueList.appendChild(li);
     });
   } catch (error) {

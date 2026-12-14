@@ -16,6 +16,14 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
+const drinkPrices = {
+  Espresso: 45,
+  Latte: 55,
+  'Matcha Latte': 60,
+};
+
+const allowedStatuses = ['waiting', 'making', 'ready', 'completed'];
+
 // 1. ตรวจสุขภาพ Server (Health Check)
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'campus-coffee-queue-api' });
@@ -27,12 +35,6 @@ app.get('/api/orders', (req, res) => {
 });
 
 // 3. รับคำสั่งซื้อใหม่ (POST /api/orders) พร้อม Validation แบบ Problem JSON
-const drinkPrices = {
-  Espresso: 45,
-  Latte: 55,
-  "Matcha Latte": 60,
-};
-
 app.post('/api/orders', (req, res) => {
   const { customerName, drink, sweetness, quantity } = req.body ?? {};
   const errors = {};
@@ -62,7 +64,7 @@ app.post('/api/orders', (req, res) => {
       title: 'Invalid input',
       status: 422,
       requestId: req.requestId,
-      errors
+      errors,
     });
   }
 
@@ -75,7 +77,7 @@ app.post('/api/orders', (req, res) => {
     sweetness: sweetNum,
     quantity: qtyNum,
     totalPrice: drinkPrices[drink] * qtyNum,
-    status: 'waiting'
+    status: 'waiting',
   };
 
   orders.push(newOrder);
@@ -86,23 +88,52 @@ app.post('/api/orders', (req, res) => {
     .json({ data: newOrder });
 });
 
-// 4. Route ไม่พบ (404 Problem JSON)
+// 4. อัปเดตสถานะคิว (PATCH /api/orders/:id)
+app.patch('/api/orders/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const { status } = req.body ?? {};
+  const order = orders.find((item) => item.id === id);
+
+  if (!order) {
+    return res.status(404).type('application/problem+json').json({
+      type: 'about:blank',
+      title: 'Order not found',
+      status: 404,
+      requestId: req.requestId,
+    });
+  }
+
+  if (!allowedStatuses.includes(status)) {
+    return res.status(422).type('application/problem+json').json({
+      type: 'about:blank',
+      title: 'Invalid status',
+      status: 422,
+      requestId: req.requestId,
+      errors: { status: [`Status must be one of: ${allowedStatuses.join(', ')}`] },
+    });
+  }
+
+  order.status = status;
+  res.json({ data: order });
+});
+
+// 5. Route ไม่พบ (404 Problem JSON)
 app.use((req, res) => {
   res.status(404).type('application/problem+json').json({
     type: 'about:blank',
     title: 'Endpoint not found',
     status: 404,
-    requestId: req.requestId
+    requestId: req.requestId,
   });
 });
 
-// 5. Error Handler (500 Problem JSON)
+// 6. Error Handler (500 Problem JSON)
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   res.status(500).type('application/problem+json').json({
     type: 'about:blank',
     title: 'Internal server error',
     status: 500,
-    requestId: req.requestId
+    requestId: req.requestId,
   });
 });
