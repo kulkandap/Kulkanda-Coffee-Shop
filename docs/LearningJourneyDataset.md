@@ -18,3 +18,13 @@
 - Lesson: การทำ Form Validation บน Client-side ช่วยเพิ่ม User Experience ที่ดี และป้องกันข้อมูลที่ไม่ถูกต้องเบื้องต้นก่อนส่งไปยัง Backend
 - Tags: html, css, javascript, form-validation, dom
 - RAG ready: true
+## LJ-003: การสร้าง RESTful API ด้วย Express และการเชื่อมต่อ Fetch API
+
+- Week: 5
+- Topic: nodejs, express, rest-api, fetch, cors, problem-json
+- Problem: ข้อมูลออร์เดอร์ฝั่งหน้าบ้านเดิมถูกเก็บชั่วคราวด้วย alert() ทำให้ไม่สามารถแชร์คิวหรือประมวลผลข้อมูลผ่านเซิร์ฟเวอร์จริงได้
+- Evidence: สร้าง Express Server ในโฟลเดอร์ `backend/` รองรับ `GET /api/orders` และ `POST /api/orders` พร้อมแนบ `X-Request-Id` และเชื่อมต่อหน้าบ้านด้วย `fetch()` ผ่าน `requestJson()`
+- Verification: ทดสอบยิง API ด้วยเบราว์เซอร์และสั่งซื้อผ่านหน้าเว็บ `index.html` พบว่าคิวอัปเดตจาก Backend (`QUEUE-001`, `QUEUE-002`) และจัดการ Error สถานะ 422/404 แบบ `application/problem+json` ได้ถูกต้อง
+- Lesson: การแยกส่วน Frontend และ Backend ช่วยให้ระบบตรวจสอบข้อมูลได้รัดกุมขึ้น (Server-side Validation) และเข้าใจการทำงานแบบ Asynchronous ด้วย `async/await`
+- Tags: nodejs, express, api, fetch, async-await, campus-coffee-queue
+- RAG ready: true
