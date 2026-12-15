@@ -13,6 +13,7 @@
     <nav aria-label="เมนูหลัก">
       <a href="#menu">เมนูกาแฟ</a>
       <a href="#order">สั่งซื้อเครื่องดื่ม</a>
+      <a href="#queue-section">รายการคิว</a>
     </nav>
   </header>
 
@@ -21,7 +22,7 @@
     <section id="menu" aria-labelledby="menu-heading">
       <h2 id="menu-heading">รายการเครื่องดื่ม</h2>
       <div class="menu-grid">
-        
+
         <article class="drink-card">
           <h3>Espresso (เอสเพรสโซ)</h3>
           <p class="category">หมวดหมู่: กาแฟร้อน/เย็น</p>
@@ -49,14 +50,15 @@
     <!-- ส่วนฟอร์มสั่งกาแฟ (Order Section) -->
     <section id="order" aria-labelledby="order-heading">
       <h2 id="order-heading">ฟอร์มสั่งเครื่องดื่ม</h2>
-      <form id="coffee-form">
+      <form id="order-form">
         <div id="form-error" class="error-message"></div>
+        <p id="status-message" aria-live="polite"></p>
 
-        <label for="customerName">ชื่อผู้สั่งซื้อ *</label>
-        <input type="text" id="customerName" name="customerName" placeholder="เช่น Kulkanda หรือ A" required>
+        <label for="customer-name">ชื่อผู้สั่งซื้อ *</label>
+        <input type="text" id="customer-name" name="customerName" placeholder="เช่น Kulkanda หรือ A" required>
 
-        <label for="drinkSelect">เลือกเครื่องดื่ม *</label>
-        <select id="drinkSelect" name="drinkSelect">
+        <label for="drink">เลือกเครื่องดื่ม *</label>
+        <select id="drink" name="drink">
           <option value="Espresso">Espresso (45฿)</option>
           <option value="Latte">Latte (55฿)</option>
           <option value="Matcha Latte">Matcha Latte (60฿)</option>
@@ -71,8 +73,14 @@
         <button type="submit">ส่งคำสั่งซื้อ</button>
       </form>
     </section>
+
+    <!-- ส่วนรายการคิว (Queue Section) -->
+    <section id="queue-section" aria-labelledby="queue-heading">
+      <h2 id="queue-heading">รายการคิวเครื่องดื่ม</h2>
+      <ul id="queue-list"></ul>
+    </section>
   </main>
 
   <script src="script.js"></script>
 </body>
-</html> 
+</html>
