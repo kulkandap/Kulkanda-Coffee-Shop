@@ -33,3 +33,14 @@ campus-coffee-queue/
     ├── LearningJourneyDataset.md
     └── ReasoningTrace.md
 ```
+---
+วิธีรันระบบ (How to Run)
+
+ติดตั้ง Node.js ในเครื่อง
+เปิด Terminal แยก 2 หน้าต่าง 
+
+รัน Backend Server (Port 3001)
+```bash
+cd backend
+npm install
+npm run dev
